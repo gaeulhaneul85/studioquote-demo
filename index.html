@@ -210,11 +210,12 @@
        baseIds optionally limits the control to the base packages listed here (their ids
        from quote.base). Leave baseIds out, or set it to [], to apply extra pages to
        every package. The label shows the unit price (price with quote.currency and
-       quote.locale) automatically, for example "Extra pages · $260 / page". */
+       quote.locale) and the time added per page from weeksPerUnit automatically, for
+       example "Extra pages · $260 / page · +0.5 wk/page". */
     quantity: {
       enabled: true,
       label: "Extra pages",
-      description: "For Website Design and Brand + Website (longer than five pages). Priced per page, half a week each.",
+      description: "For Website Design and Brand + Website (longer than five pages). Priced per page.",
       baseIds: ["web", "bundle"],
       price: 260,
       weeksPerUnit: 0.5,
@@ -303,7 +304,7 @@
     contactTitle: "Contact",
     indexTitle: "Index",
     rights: "All rights reserved.",
-    credit: "Built with StudioQuote v1.3.2"
+    credit: "Built with StudioQuote v1.3.3"
   }
 };
   </script>
@@ -385,6 +386,24 @@
           errors.push(where + " is negative (" + p + "). Prices must be 0 or more.");
         }
       }
+      /* v1.3.3: a timeline (weeks) must be a real finite number, never text such as
+         "2,5" or "0,5" (a comma inside a string would be read as 2 or 0 in the
+         calculator, or silently ignored). Add-ons may be negative to shorten the
+         timeline (Priority schedule -1); base build time and weeks per page are 0 or
+         more. Each error names the exact setting to fix. */
+      function checkWeeks(errors, path, item, key, label, allowNegative) {
+        var where = path + "." + key + (label ? " (" + label + ")" : "");
+        var w = item[key];
+        if (w === undefined) {
+          errors.push(where + " is missing. Write a plain number such as 3 or 2.5 (0 is allowed; no quotes, commas, or letters).");
+        } else if (typeof w !== "number") {
+          errors.push(where + " must be a plain number, but it is " + shown(w) + ". Remove the quotes and use a dot for decimals (for example 2.5), with no commas.");
+        } else if (!isFinite(w)) {
+          errors.push(where + " is " + String(w) + ". Use a plain finite number such as 3 or 2.5.");
+        } else if (w < 0 && !allowNegative) {
+          errors.push(where + " is negative (" + w + "). " + (key === "weeks" ? "Build time" : "Weeks added per page") + " must be 0 or more.");
+        }
+      }
       /* Returns a list of problems. An empty list means the settings can be used.
          The checks cover what a buyer edits most often: base package price,
          add-on price, enabled quantity price, duplicate ids, presence of
@@ -435,6 +454,7 @@
               errors.push(bp + ".name is missing or blank.");
             }
             checkPrice(errors, bp, b, "price", bLabel);
+            checkWeeks(errors, bp, b, "weeks", bLabel, false);
           }
         }
         /* The add-ons key must be given explicitly. Deleting it would let the
@@ -470,6 +490,7 @@
               errors.push(ap + ".name is missing or blank.");
             }
             checkPrice(errors, ap, a, "price", aLabel);
+            checkWeeks(errors, ap, a, "weeks", aLabel, true);
           }
         }
         /* The quantity object and its enabled flag must be given explicitly.
@@ -489,6 +510,7 @@
             var qLabel = (quote.quantity.label !== undefined && quote.quantity.label !== null && String(quote.quantity.label).trim() !== "")
               ? "\"" + String(quote.quantity.label).trim() + "\"" : "extra pages";
             checkPrice(errors, "quote.quantity", quote.quantity, "price", qLabel);
+            checkWeeks(errors, "quote.quantity", quote.quantity, "weeksPerUnit", qLabel, false);
             if (quote.quantity.baseIds !== undefined) {
               if (!Array.isArray(quote.quantity.baseIds)) {
                 errors.push("quote.quantity.baseIds must be a list of base package ids such as [\"web\", \"bundle\"], but it is " + shown(quote.quantity.baseIds) + ". Leave it out, or use [], to show extra pages for every package.");
@@ -1723,16 +1745,32 @@ button, input { font: inherit; color: inherit; }
     return (v === undefined || v === null || v === "") ? fallback : String(v);
   }
 
+  /* v1.3.3: timelines are shown to two decimal places with unneeded trailing
+     zeros removed, so 0.25 stays 0.25 (not 0.3) and 2.25 + 0.25 = 2.5 agrees
+     between each line and the total: 0.25 weeks, 2.5 weeks, 2 weeks. */
+  function roundWeeks(w) {
+    return Math.round((Number(w) || 0) * 100) / 100;
+  }
+
   function formatWeeks(w) {
-    w = Math.round((Number(w) || 0) * 10) / 10;
-    var unit = w === 1 ? summaryLabel("week", "week") : summaryLabel("weeks", "weeks");
-    return w + " " + unit;
+    var n = roundWeeks(w);
+    var unit = n === 1 ? summaryLabel("week", "week") : summaryLabel("weeks", "weeks");
+    return String(n) + " " + unit;
   }
 
   function formatWeeksDelta(w) {
-    w = Number(w) || 0;
-    if (w === 0) return summaryLabel("noChange", "No change");
-    return (w > 0 ? "+" : "\u2212") + formatWeeks(Math.abs(w));
+    var n = roundWeeks(w);
+    if (n === 0) return summaryLabel("noChange", "No change");
+    return (n > 0 ? "+" : "\u2212") + formatWeeks(Math.abs(n));
+  }
+
+  /* v1.3.3: time added per extra page, shown beside the unit price from the real
+     quote.quantity.weeksPerUnit value (for example " · +0.5 wk/page"). A value of
+     0 shows no period at all. */
+  function formatPerPageWeeks(w) {
+    var n = roundWeeks(w);
+    if (n === 0) return "";
+    return " \u00B7 " + (n > 0 ? "+" : "\u2212") + String(Math.abs(n)) + " wk/page";
   }
 
   /* quote.minWeeks can be 0 (no floor). Missing or invalid values fall back to 1. */
@@ -1788,6 +1826,7 @@ button, input { font: inherit; color: inherit; }
     });
 
     var minWeeks = minWeeksSetting();
+    weeks = roundWeeks(weeks);
     if (weeks < minWeeks) weeks = minWeeks;
     return { base: base, lines: lines, total: totalCents / 100, totalCents: totalCents, weeks: weeks, qty: state.qty };
   }
@@ -2142,7 +2181,7 @@ button, input { font: inherit; color: inherit; }
         h("div", { class: "option-main" }, [
           h("div", { class: "option-name qty-name" }, [
             h("label", { class: "qty-label", for: "qty-input", text: qtyCfg.label || "Extra pages" }),
-            h("span", { class: "option-unit", id: "qty-unit", text: " \u00B7 " + money(toCents(qtyCfg.price)) + " / page" })
+            h("span", { class: "option-unit", id: "qty-unit", text: " \u00B7 " + money(toCents(qtyCfg.price)) + " / page" + formatPerPageWeeks(qtyCfg.weeksPerUnit) })
           ]),
           h("span", { class: "option-desc", id: "qty-desc", text: qtyCfg.description || "" })
         ]),

@@ -1,5 +1,5 @@
 /* ============================================================
-   StudioQuote v1.3.2 · configuration
+   StudioQuote v1.3.3 · configuration
    Edit this file to make the template yours. Everything else
    (index.html, assets) can stay as it is.
    Prices are plain numbers with a dot for decimals: 1800 or 99.49.
@@ -7,6 +7,8 @@
    every amount is shown with two decimal places; otherwise whole numbers.
    Currencies without decimals (KRW, JPY) always show whole amounts, rounded
    to the whole unit before they are added, so the lines always match the total.
+   Timelines (weeks, weeksPerUnit) are plain finite numbers too: strings such as
+   "2,5" or "0,5" are rejected by the page notice, so use 2.5 or 0.5.
    Set quote.email to your own address: while it is blank or still the sample
    address, the Email button and the footer mailto link stay off.
    ============================================================ */
@@ -210,11 +212,12 @@ window.STUDIOQUOTE_CONFIG = {
        baseIds optionally limits the control to the base packages listed here (their ids
        from quote.base). Leave baseIds out, or set it to [], to apply extra pages to
        every package. The label shows the unit price (price with quote.currency and
-       quote.locale) automatically, for example "Extra pages · $260 / page". */
+       quote.locale) and the time added per page from weeksPerUnit automatically, for
+       example "Extra pages · $260 / page · +0.5 wk/page". */
     quantity: {
       enabled: true,
       label: "Extra pages",
-      description: "For Website Design and Brand + Website (longer than five pages). Priced per page, half a week each.",
+      description: "For Website Design and Brand + Website (longer than five pages). Priced per page.",
       baseIds: ["web", "bundle"],
       price: 260,
       weeksPerUnit: 0.5,
@@ -303,6 +306,6 @@ window.STUDIOQUOTE_CONFIG = {
     contactTitle: "Contact",
     indexTitle: "Index",
     rights: "All rights reserved.",
-    credit: "Built with StudioQuote v1.3.2"
+    credit: "Built with StudioQuote v1.3.3"
   }
 };
