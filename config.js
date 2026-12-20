@@ -1,5 +1,5 @@
 /* ============================================================
-   StudioQuote v1.3.3 · configuration
+   StudioQuote v1.3.4 · configuration
    Edit this file to make the template yours. Everything else
    (index.html, assets) can stay as it is.
    Prices are plain numbers with a dot for decimals: 1800 or 99.49.
@@ -7,8 +7,9 @@
    every amount is shown with two decimal places; otherwise whole numbers.
    Currencies without decimals (KRW, JPY) always show whole amounts, rounded
    to the whole unit before they are added, so the lines always match the total.
-   Timelines (weeks, weeksPerUnit) are plain finite numbers too: strings such as
-   "2,5" or "0,5" are rejected by the page notice, so use 2.5 or 0.5.
+   Timelines (weeks, weeksPerUnit, minWeeks) are plain finite numbers too: strings such as
+   "2,5" or "0,5" are rejected by the page notice, so use 2.5 or 0.5. Use at most
+   two decimal places (0.25, not 0.125).
    Set quote.email to your own address: while it is blank or still the sample
    address, the Email button and the footer mailto link stay off.
    ============================================================ */
@@ -213,7 +214,9 @@ window.STUDIOQUOTE_CONFIG = {
        from quote.base). Leave baseIds out, or set it to [], to apply extra pages to
        every package. The label shows the unit price (price with quote.currency and
        quote.locale) and the time added per page from weeksPerUnit automatically, for
-       example "Extra pages · $260 / page · +0.5 wk/page". */
+       example "Extra pages · $260 / page · +0.5 wk/page".
+       min and max are whole numbers, 0 or more, with min the same as or less than max.
+       Leave them out to use the default range 0 to 12. */
     quantity: {
       enabled: true,
       label: "Extra pages",
@@ -238,7 +241,7 @@ window.STUDIOQUOTE_CONFIG = {
       { id: "copy", name: "Copywriting", price: 600, weeks: 1, description: "Page copy written from one interview, with one round of edits." },
       { id: "motion", name: "Basic motion", price: 500, weeks: 1, description: "Scroll and hover details in CSS and plain JavaScript." },
       { id: "cms", name: "CMS setup", price: 450, weeks: 1, description: "A simple editor for text and images on a new or existing website, so you can update pages yourself." },
-      { id: "priority", name: "Priority schedule", price: 700, weeks: -1, description: "Your project moves to the front of the queue. Never shortens the timeline below two weeks." }
+      { id: "priority", name: "Priority schedule", price: 700, weeks: -1, description: "Your project moves to the front of the queue. The total timeline never drops below the minimum estimate timeline." }
     ],
 
     summaryTitle: "Your estimate",
@@ -306,6 +309,6 @@ window.STUDIOQUOTE_CONFIG = {
     contactTitle: "Contact",
     indexTitle: "Index",
     rights: "All rights reserved.",
-    credit: "Built with StudioQuote v1.3.3"
+    credit: "Built with StudioQuote v1.3.4"
   }
 };

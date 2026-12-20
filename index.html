@@ -211,7 +211,9 @@
        from quote.base). Leave baseIds out, or set it to [], to apply extra pages to
        every package. The label shows the unit price (price with quote.currency and
        quote.locale) and the time added per page from weeksPerUnit automatically, for
-       example "Extra pages · $260 / page · +0.5 wk/page". */
+       example "Extra pages · $260 / page · +0.5 wk/page".
+       min and max are whole numbers, 0 or more, with min the same as or less than max.
+       Leave them out to use the default range 0 to 12. */
     quantity: {
       enabled: true,
       label: "Extra pages",
@@ -236,7 +238,7 @@
       { id: "copy", name: "Copywriting", price: 600, weeks: 1, description: "Page copy written from one interview, with one round of edits." },
       { id: "motion", name: "Basic motion", price: 500, weeks: 1, description: "Scroll and hover details in CSS and plain JavaScript." },
       { id: "cms", name: "CMS setup", price: 450, weeks: 1, description: "A simple editor for text and images on a new or existing website, so you can update pages yourself." },
-      { id: "priority", name: "Priority schedule", price: 700, weeks: -1, description: "Your project moves to the front of the queue. Never shortens the timeline below two weeks." }
+      { id: "priority", name: "Priority schedule", price: 700, weeks: -1, description: "Your project moves to the front of the queue. The total timeline never drops below the minimum estimate timeline." }
     ],
 
     summaryTitle: "Your estimate",
@@ -304,7 +306,7 @@
     contactTitle: "Contact",
     indexTitle: "Index",
     rights: "All rights reserved.",
-    credit: "Built with StudioQuote v1.3.3"
+    credit: "Built with StudioQuote v1.3.4"
   }
 };
   </script>
@@ -390,7 +392,13 @@
          "2,5" or "0,5" (a comma inside a string would be read as 2 or 0 in the
          calculator, or silently ignored). Add-ons may be negative to shorten the
          timeline (Priority schedule -1); base build time and weeks per page are 0 or
-         more. Each error names the exact setting to fix. */
+         more. v1.3.4: timelines also accept at most two decimal places, so the number
+         shown beside the extra-pages price ("+0.13 wk/page") multiplied by the page
+         count always matches the total (0.125 would show as 0.13 but add 0.125 each).
+         Each error names the exact setting to fix. */
+      function hasTooManyDecimals(w) {
+        return Math.abs(w * 100 - Math.round(w * 100)) > 1e-9;
+      }
       function checkWeeks(errors, path, item, key, label, allowNegative) {
         var where = path + "." + key + (label ? " (" + label + ")" : "");
         var w = item[key];
@@ -402,6 +410,58 @@
           errors.push(where + " is " + String(w) + ". Use a plain finite number such as 3 or 2.5.");
         } else if (w < 0 && !allowNegative) {
           errors.push(where + " is negative (" + w + "). " + (key === "weeks" ? "Build time" : "Weeks added per page") + " must be 0 or more.");
+        } else if (hasTooManyDecimals(w)) {
+          errors.push(where + " has more than two decimal places (" + String(w) + "). Use at most two decimal places, such as 0.25, 0.5, or 2.5.");
+        }
+      }
+      /* v1.3.4: quote.quantity.min / max are the page-count range for the extra-pages
+         field. When given, each must be a plain whole number, 0 or more, and min must
+         be the same as or less than max; only an omitted key (undefined) uses the
+         default (min 0, max 12). Text such as "2", a decimal, or a negative number
+         is an error, never silently read as a number or replaced with a default. */
+      function qtyBoundWhere(key, label) {
+        return "quote.quantity." + key + (label ? " (" + label + ")" : "");
+      }
+      function qtyBoundMessage(key, v, label) {
+        var where = qtyBoundWhere(key, label);
+        var example = key === "min" ? "0" : "12";
+        if (typeof v !== "number") {
+          return where + " must be a plain whole number, but it is " + shown(v) + ". Remove the quotes and write a whole number such as " + example + ".";
+        }
+        if (!isFinite(v)) return where + " is " + String(v) + ". Use a plain whole number such as " + example + ".";
+        if (v < 0) return where + " is negative (" + v + "). " + (key === "min" ? "Minimum" : "Maximum") + " pages must be 0 or more.";
+        if (Math.floor(v) !== v) return where + " is a decimal (" + v + "). Use a whole number such as " + example + ".";
+        return "";
+      }
+      function checkQtyBound(errors, quantity, key, label) {
+        if (quantity[key] === undefined) return null;
+        var msg = qtyBoundMessage(key, quantity[key], label);
+        if (msg) { errors.push(msg); return null; }
+        return quantity[key];
+      }
+      function checkQtyRange(errors, quantity, label) {
+        var minOk = checkQtyBound(errors, quantity, "min", label);
+        var maxOk = checkQtyBound(errors, quantity, "max", label);
+        if (minOk !== null && maxOk !== null && minOk > maxOk) {
+          errors.push("quote.quantity.min (" + minOk + ") is greater than quote.quantity.max (" + maxOk + "). Raise max, or lower min, so min is the same as or less than max.");
+        }
+      }
+      /* v1.3.4: quote.minWeeks (the minimum total estimate timeline) may be omitted
+         (default 1 week) or a finite number of 0 or more with at most two decimal
+         places. 0 is allowed and means no floor. Text such as "2,5", a negative
+         number, or a third decimal is reported with the exact setting name. */
+      function checkMinWeeks(errors, quote) {
+        if (quote.minWeeks === undefined) return;
+        var where = "quote.minWeeks";
+        var v = quote.minWeeks;
+        if (typeof v !== "number") {
+          errors.push(where + " must be a plain number, but it is " + shown(v) + ". Remove the quotes and use a dot for decimals (for example 2.5), with no commas.");
+        } else if (!isFinite(v)) {
+          errors.push(where + " is " + String(v) + ". Use a plain finite number such as 2 (0 is allowed).");
+        } else if (v < 0) {
+          errors.push(where + " is negative (" + v + "). Minimum timeline must be 0 or more (0 means no minimum).");
+        } else if (hasTooManyDecimals(v)) {
+          errors.push(where + " has more than two decimal places (" + String(v) + "). Use at most two decimal places, such as 2, 2.5, or 0.25.");
         }
       }
       /* Returns a list of problems. An empty list means the settings can be used.
@@ -425,6 +485,7 @@
           errors.push("quote is missing. Add a quote section with base packages, add-ons, and prices.");
           return errors;
         }
+        checkMinWeeks(errors, quote);
         var baseIds = [], baseIndex = {};
         if (!Array.isArray(quote.base) || quote.base.length === 0) {
           errors.push("quote.base is missing or empty. List at least one base package with id, name, and price.");
@@ -503,12 +564,13 @@
         if (!isPlain(quote.quantity)) {
           errors.push("quote.quantity is missing. To turn the extra-pages control off, use quantity: { enabled: false }. Do not delete the key.");
         } else {
+          var qtyLabel = (quote.quantity.label !== undefined && quote.quantity.label !== null && String(quote.quantity.label).trim() !== "")
+            ? "\"" + String(quote.quantity.label).trim() + "\"" : "extra pages";
           if (typeof quote.quantity.enabled !== "boolean") {
             errors.push("quote.quantity.enabled must be true or false. Use quantity: { enabled: false } to turn the extra-pages control off.");
           }
           if (quote.quantity.enabled === true) {
-            var qLabel = (quote.quantity.label !== undefined && quote.quantity.label !== null && String(quote.quantity.label).trim() !== "")
-              ? "\"" + String(quote.quantity.label).trim() + "\"" : "extra pages";
+            var qLabel = qtyLabel;
             checkPrice(errors, "quote.quantity", quote.quantity, "price", qLabel);
             checkWeeks(errors, "quote.quantity", quote.quantity, "weeksPerUnit", qLabel, false);
             if (quote.quantity.baseIds !== undefined) {
@@ -527,6 +589,7 @@
               }
             }
           }
+          checkQtyRange(errors, quote.quantity, qtyLabel);
         }
         /* Service cards pull their name, price, and timeline from quote.base by
            baseId. A card that points to a missing id would otherwise show the
@@ -1650,8 +1713,16 @@ button, input { font: inherit; color: inherit; }
   var baseList = quoteCfg.base || [];
   var addonList = quoteCfg.addons || [];
   var qtyCfg = quoteCfg.quantity || { enabled: false };
-  var qtyMin = qtyCfg.enabled ? Math.max(0, Math.floor(Number(qtyCfg.min) || 0)) : 0;
-  var qtyMax = qtyCfg.enabled ? Math.max(qtyMin, Math.floor(Number(qtyCfg.max) || qtyMin)) : 0;
+  /* v1.3.4: quote.quantity.min / max are validated whole numbers when given (0 or
+     more, min <= max). Only an omitted key uses the default: min 0, max 12. */
+  function qtyBoundSetting(key, fallback) {
+    var v = qtyCfg[key];
+    if (v === undefined) return fallback;
+    if (typeof v !== "number" || !isFinite(v) || v < 0 || Math.floor(v) !== v) return fallback;
+    return v;
+  }
+  var qtyMin = qtyCfg.enabled ? qtyBoundSetting("min", 0) : 0;
+  var qtyMax = qtyCfg.enabled ? Math.max(qtyMin, qtyBoundSetting("max", 12)) : 0;
   /* Optional quote.quantity.baseIds: when set and not empty, extra pages apply only to
      those base packages. Leaving baseIds out or empty keeps the earlier behaviour:
      extra pages apply to every package. */
@@ -1773,13 +1844,14 @@ button, input { font: inherit; color: inherit; }
     return " \u00B7 " + (n > 0 ? "+" : "\u2212") + String(Math.abs(n)) + " wk/page";
   }
 
-  /* quote.minWeeks can be 0 (no floor). Missing or invalid values fall back to 1. */
+  /* quote.minWeeks can be 0 (no floor). When omitted, the default is 1 week.
+     v1.3.4: a given value is validated as a finite number of 0 or more with at
+     most two decimal places, so the value used here is already exact. */
   function minWeeksSetting() {
     var raw = quoteCfg.minWeeks;
-    if (raw === undefined || raw === null || raw === "") return 1;
-    var n = Number(raw);
-    if (!isFinite(n)) return 1;
-    return n < 0 ? 0 : n;
+    if (raw === undefined) return 1;
+    if (typeof raw !== "number" || !isFinite(raw) || raw < 0) return 1;
+    return raw;
   }
 
   function clampQty(raw) {
