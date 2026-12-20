@@ -1,8 +1,9 @@
 /* ============================================================
-   StudioQuote v1.3.1 · configuration
+   StudioQuote v1.3.2 · configuration
    Edit this file to make the template yours. Everything else
    (index.html, assets) can stay as it is.
-   Prices are plain numbers: 1800 or 99.49. If any price has cents,
+   Prices are plain numbers with a dot for decimals: 1800 or 99.49.
+   No commas, currency symbols, or spaces inside a number. If any price has cents,
    every amount is shown with two decimal places; otherwise whole numbers.
    Currencies without decimals (KRW, JPY) always show whole amounts, rounded
    to the whole unit before they are added, so the lines always match the total.
@@ -302,6 +303,6 @@ window.STUDIOQUOTE_CONFIG = {
     contactTitle: "Contact",
     indexTitle: "Index",
     rights: "All rights reserved.",
-    credit: "Built with StudioQuote v1.3.1"
+    credit: "Built with StudioQuote v1.3.2"
   }
 };

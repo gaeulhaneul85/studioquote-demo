@@ -303,7 +303,7 @@
     contactTitle: "Contact",
     indexTitle: "Index",
     rights: "All rights reserved.",
-    credit: "Built with StudioQuote v1.3.1"
+    credit: "Built with StudioQuote v1.3.2"
   }
 };
   </script>
@@ -327,6 +327,39 @@
           else out[k] = over[k];
         }
         return out;
+      }
+      /* v1.3.2: a settings file saved before the accent-text token existed (v1.3)
+         has no theme.light / theme.dark "accent-text". Do not let the built-in
+         default's green token fill that gap — derive it from the file's own accent
+         (same steps as setup.html's accentTokens): light text is darkened until
+         4.5:1 on #F6F4EF, dark text is lightened until 5:1 on #1B1B19. */
+      function parseHexColor(v) {
+        var s = String(v || "").trim().replace(/^#/, "");
+        if (s.length === 3) s = s.charAt(0) + s.charAt(0) + s.charAt(1) + s.charAt(1) + s.charAt(2) + s.charAt(2);
+        if (!/^[0-9a-fA-F]{6}$/.test(s)) return null;
+        return { r: parseInt(s.slice(0, 2), 16), g: parseInt(s.slice(2, 4), 16), b: parseInt(s.slice(4, 6), 16) };
+      }
+      function colorHex(c) {
+        function p(x) { var s = Math.round(Math.max(0, Math.min(255, x))).toString(16).toUpperCase(); return s.length < 2 ? "0" + s : s; }
+        return "#" + p(c.r) + p(c.g) + p(c.b);
+      }
+      function colorLum(c) {
+        function lin(x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }
+        return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+      }
+      function colorRatio(a, b) { var la = colorLum(a), lb = colorLum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); }
+      function mixRgb(a, b, t) { return { r: a.r + (b.r - a.r) * t, g: a.g + (b.g - a.g) * t, b: a.b + (b.b - a.b) * t }; }
+      function accentTextFor(hex, name) {
+        var base = parseHexColor(hex);
+        if (!base) return null;
+        if (name === "dark") {
+          var white = { r: 255, g: 255, b: 255 }, surf = { r: 27, g: 27, b: 25 }, da = base, t = 0;
+          while (colorRatio(da, surf) < 5 && t < 0.96) { t += 0.04; da = mixRgb(base, white, t); }
+          return colorHex(da);
+        }
+        var black = { r: 0, g: 0, b: 0 }, card = { r: 246, g: 244, b: 239 }, lt = base, tt = 0;
+        while (colorRatio(parseHexColor(colorHex(lt)), card) < 4.5 && tt < 1) { tt = Math.min(1, tt + 0.02); lt = mixRgb(base, black, tt); }
+        return colorHex(lt);
       }
       function shown(v) {
         if (typeof v === "string") return "the text \"" + v + "\"";
@@ -514,6 +547,17 @@
         if (!userQty || !Object.prototype.hasOwnProperty.call(userQty, "baseIds")) {
           if (isPlain(merged.quote) && isPlain(merged.quote.quantity)) delete merged.quote.quantity.baseIds;
         }
+        /* Check the original file (before the default merge) for accent-text in
+           each theme. Only when it is missing, replace the inherited default with
+           a value derived from that theme's own accent. */
+        var userTheme = (isPlain(user) && isPlain(user.theme)) ? user.theme : {};
+        ["light", "dark"].forEach(function (name) {
+          if (!isPlain(merged.theme) || !isPlain(merged.theme[name])) return;
+          var userTokens = isPlain(userTheme[name]) ? userTheme[name] : null;
+          if (userTokens && Object.prototype.hasOwnProperty.call(userTokens, "accent-text")) return;
+          var derived = accentTextFor(merged.theme[name].accent, name);
+          if (derived) merged.theme[name]["accent-text"] = derived;
+        });
         window.STUDIOQUOTE_CONFIG = merged;
       } else {
         window.STUDIOQUOTE_CONFIG = merge(D, {});
@@ -538,9 +582,9 @@
       try { saved = window.localStorage.getItem(key); } catch (e) {}
       if (saved === "light" || saved === "dark") {
         t = saved;
-      } else if (cfg.theme && cfg.theme.respectSystem && window.matchMedia &&
-                 window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        t = "dark";
+      } else if (cfg.theme && cfg.theme.respectSystem && window.matchMedia) {
+        /* Follow device: use the visitor's device setting regardless of theme.default. */
+        t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       }
       document.documentElement.setAttribute("data-theme", t);
     })();
