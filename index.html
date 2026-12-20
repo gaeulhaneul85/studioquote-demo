@@ -203,7 +203,8 @@
        address, the Email button and footer contact link are off in the template;
        Copy estimate keeps working. Put your own address here to enable email. */
     email: "hello@miravoss.studio",
-    /* The timeline never drops below minWeeks. 0 is allowed (no floor). */
+    /* The timeline never drops below minWeeks. 0 is allowed (no floor); leave the
+       key out and the floor is 1 week. */
     minWeeks: 2,
 
     /* Quantity control. Set enabled: false to hide it and remove it from the math.
@@ -213,7 +214,8 @@
        quote.locale) and the time added per page from weeksPerUnit automatically, for
        example "Extra pages · $260 / page · +0.5 wk/page".
        min and max are whole numbers, 0 or more, with min the same as or less than max.
-       Leave them out to use the default range 0 to 12. */
+       Leave them out to use the default range 0 to 12 (min 13 with max left out
+       is rejected as 13 > 12). */
     quantity: {
       enabled: true,
       label: "Extra pages",
@@ -306,7 +308,7 @@
     contactTitle: "Contact",
     indexTitle: "Index",
     rights: "All rights reserved.",
-    credit: "Built with StudioQuote v1.3.4"
+    credit: "Built with StudioQuote v1.3.5"
   }
 };
   </script>
@@ -442,8 +444,15 @@
       function checkQtyRange(errors, quantity, label) {
         var minOk = checkQtyBound(errors, quantity, "min", label);
         var maxOk = checkQtyBound(errors, quantity, "max", label);
-        if (minOk !== null && maxOk !== null && minOk > maxOk) {
-          errors.push("quote.quantity.min (" + minOk + ") is greater than quote.quantity.max (" + maxOk + "). Raise max, or lower min, so min is the same as or less than max.");
+        /* v1.3.5: an omitted bound uses its default (min 0, max 12) for the
+           comparison too, so min: 13 with max left out is rejected as 13 > 12
+           here just as the calculator and setup.html see it. */
+        var minOmitted = quantity.min === undefined;
+        var maxOmitted = quantity.max === undefined;
+        var minVal = minOmitted ? 0 : minOk;
+        var maxVal = maxOmitted ? 12 : maxOk;
+        if (minVal !== null && maxVal !== null && minVal > maxVal) {
+          errors.push("quote.quantity.min (" + minVal + (minOmitted ? ", the default" : "") + ") is greater than quote.quantity.max (" + maxVal + (maxOmitted ? ", the default" : "") + "). Raise max, or lower min, so min is the same as or less than max.");
         }
       }
       /* v1.3.4: quote.minWeeks (the minimum total estimate timeline) may be omitted
@@ -631,6 +640,13 @@
         var userQty = (isPlain(user) && isPlain(user.quote) && isPlain(user.quote.quantity)) ? user.quote.quantity : null;
         if (!userQty || !Object.prototype.hasOwnProperty.call(userQty, "baseIds")) {
           if (isPlain(merged.quote) && isPlain(merged.quote.quantity)) delete merged.quote.quantity.baseIds;
+        }
+        /* v1.3.5: when the buyer's config.js leaves quote.minWeeks out, the floor
+           is 1 week. Do not let the built-in sample's 2 fill the gap; the sample's
+           own 2 and a buyer's explicit 0 (no floor) are kept as written. */
+        var userQuote = (isPlain(user) && isPlain(user.quote)) ? user.quote : null;
+        if ((!userQuote || userQuote.minWeeks === undefined) && isPlain(merged.quote)) {
+          merged.quote.minWeeks = 1;
         }
         /* Check the original file (before the default merge) for accent-text in
            each theme. Only when it is missing, replace the inherited default with

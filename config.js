@@ -1,5 +1,5 @@
 /* ============================================================
-   StudioQuote v1.3.4 · configuration
+   StudioQuote v1.3.5 · configuration
    Edit this file to make the template yours. Everything else
    (index.html, assets) can stay as it is.
    Prices are plain numbers with a dot for decimals: 1800 or 99.49.
@@ -9,7 +9,7 @@
    to the whole unit before they are added, so the lines always match the total.
    Timelines (weeks, weeksPerUnit, minWeeks) are plain finite numbers too: strings such as
    "2,5" or "0,5" are rejected by the page notice, so use 2.5 or 0.5. Use at most
-   two decimal places (0.25, not 0.125).
+   two decimal places (0.25, not 0.125). Leave quote.minWeeks out to use 1 week.
    Set quote.email to your own address: while it is blank or still the sample
    address, the Email button and the footer mailto link stay off.
    ============================================================ */
@@ -206,7 +206,8 @@ window.STUDIOQUOTE_CONFIG = {
        address, the Email button and footer contact link are off in the template;
        Copy estimate keeps working. Put your own address here to enable email. */
     email: "hello@miravoss.studio",
-    /* The timeline never drops below minWeeks. 0 is allowed (no floor). */
+    /* The timeline never drops below minWeeks. 0 is allowed (no floor); leave the
+       key out and the floor is 1 week. */
     minWeeks: 2,
 
     /* Quantity control. Set enabled: false to hide it and remove it from the math.
@@ -216,7 +217,8 @@ window.STUDIOQUOTE_CONFIG = {
        quote.locale) and the time added per page from weeksPerUnit automatically, for
        example "Extra pages · $260 / page · +0.5 wk/page".
        min and max are whole numbers, 0 or more, with min the same as or less than max.
-       Leave them out to use the default range 0 to 12. */
+       Leave them out to use the default range 0 to 12 (min 13 with max left out
+       is rejected as 13 > 12). */
     quantity: {
       enabled: true,
       label: "Extra pages",
@@ -309,6 +311,6 @@ window.STUDIOQUOTE_CONFIG = {
     contactTitle: "Contact",
     indexTitle: "Index",
     rights: "All rights reserved.",
-    credit: "Built with StudioQuote v1.3.4"
+    credit: "Built with StudioQuote v1.3.5"
   }
 };
