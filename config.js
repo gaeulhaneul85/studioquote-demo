@@ -1,5 +1,5 @@
 /* ============================================================
-   StudioQuote v1.2 · configuration
+   StudioQuote v1.2.1 · configuration
    Edit this file to make the template yours. Everything else
    (index.html, assets) can stay as it is.
    Prices are plain numbers: 1800 or 99.49. If any price has cents,
@@ -297,6 +297,6 @@ window.STUDIOQUOTE_CONFIG = {
     contactTitle: "Contact",
     indexTitle: "Index",
     rights: "All rights reserved.",
-    credit: "Built with StudioQuote v1.2"
+    credit: "Built with StudioQuote v1.2.1"
   }
 };
