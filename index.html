@@ -775,6 +775,8 @@ button, input { font: inherit; color: inherit; }
   line-height: 1.5;
   color: var(--muted);
 }
+/* Demo page only: one line right under the Email button (never in the paid kit). */
+.summary-actions .demo-email-note { margin-top: -4px; }
 .footer-link.is-disabled { color: var(--muted); text-decoration: none; cursor: not-allowed; }
 .footer-disabled-note {
   display: block;
@@ -2110,12 +2112,16 @@ button, input { font: inherit; color: inherit; }
     }
 
     /* Demo page only (window.__SQ_DEMO__ is set by build_demo.py, never in the
-       paid kit): one line under the buttons explaining the sample address. */
+       paid kit): one line right under the Email button explaining the sample address. */
     var demoEmailNote = isDemo ? h("p", {
       class: "summary-off demo-email-note",
       id: "demo-email-note",
       text: "Demo only \u00B7 Opens your email app with a sample address"
     }) : null;
+
+    var summaryActions = [copyBtn, emailBtn];
+    if (demoEmailNote) summaryActions.push(demoEmailNote);
+    summaryActions.push(resetBtn);
 
     var summary = h("aside", { class: "summary", "aria-labelledby": "summary-title" }, [
       h("h3", { class: "summary-title", id: "summary-title", text: quoteCfg.summaryTitle || "Your estimate" }),
@@ -2131,8 +2137,7 @@ button, input { font: inherit; color: inherit; }
           timeEl
         ])
       ]),
-      h("div", { class: "summary-actions" }, [copyBtn, emailBtn, resetBtn]),
-      demoEmailNote,
+      h("div", { class: "summary-actions" }, summaryActions),
       blockedNote,
       feedbackEl,
       quoteCfg.note ? h("p", { class: "summary-note", id: "quote-note", text: quoteCfg.note }) : null,
