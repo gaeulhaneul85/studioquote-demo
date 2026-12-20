@@ -1,5 +1,5 @@
 /* ============================================================
-   StudioQuote v1.3 · configuration
+   StudioQuote v1.3.1 · configuration
    Edit this file to make the template yours. Everything else
    (index.html, assets) can stay as it is.
    Prices are plain numbers: 1800 or 99.49. If any price has cents,
@@ -18,7 +18,10 @@ window.STUDIOQUOTE_CONFIG = {
     description: "Brand identity and website design by Mira Voss, an independent designer in Rotterdam. Build a live project estimate and see the price before we talk."
   },
 
-  /* Colors. Keep text and background pairs at 4.5:1 or better. */
+  /* Colors. Keep text and background pairs at 4.5:1 or better.
+     "accent" is the button/selection color; "accent-text" is the accent color
+     adjusted so accent text, badges, and check marks stay readable on cards
+     (4.5:1 or better on #FFFFFF and #F6F4EF in the light theme). */
   theme: {
     default: "light",            // "light" or "dark"
     respectSystem: true,         // follow the visitor's system setting on first visit
@@ -33,6 +36,7 @@ window.STUDIOQUOTE_CONFIG = {
       "accent": "#3F5D45",
       "accent-ink": "#FFFFFF",
       "accent-soft": "#E6ECE3",
+      "accent-text": "#3F5D45",
       "error": "#9A3B2A",
       "shadow": "0 16px 40px rgba(20, 20, 19, 0.08)"
     },
@@ -46,6 +50,7 @@ window.STUDIOQUOTE_CONFIG = {
       "accent": "#A8C499",
       "accent-ink": "#131312",
       "accent-soft": "#232E25",
+      "accent-text": "#A8C499",
       "error": "#F0A08D",
       "shadow": "0 16px 40px rgba(0, 0, 0, 0.4)"
     }
@@ -297,6 +302,6 @@ window.STUDIOQUOTE_CONFIG = {
     contactTitle: "Contact",
     indexTitle: "Index",
     rights: "All rights reserved.",
-    credit: "Built with StudioQuote v1.3"
+    credit: "Built with StudioQuote v1.3.1"
   }
 };
