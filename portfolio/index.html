@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearin — Portfolio | Web templates, Notion templates & digital art</title>
+<meta name="description" content="Hearin portfolio — StudioQuote (HTML portfolio template with a live estimate calculator), FocusAnchor (Notion template) and geometric sculptural art. Contact: dllb958@gmail.com">
+<style>
+:root{
+  --ink:#141413; --paper:#F2F0E9; --muted:#ABA79C; --line:#322F2A;
+  --accent:#A8C499; --surface:#1B1B19; --max:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--paper);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--paper);text-underline-offset:3px}
+a:hover{color:var(--accent)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
+header.site{display:flex;justify-content:space-between;align-items:baseline;gap:20px;
+  padding:34px 0 18px;border-bottom:1px solid var(--line)}
+.brand{font-family:Georgia,"Times New Roman",serif;font-size:30px;margin:0;letter-spacing:-.01em}
+.brand small{font-family:inherit;font-size:15px;color:var(--muted);margin-left:10px;letter-spacing:.02em}
+nav a{margin-left:18px;font-size:14px;font-weight:600;text-decoration:none;color:var(--muted)}
+nav a:hover{color:var(--paper)}
+.hero{padding:72px 0 54px}
+.kicker{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--accent);text-transform:uppercase;margin:0}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(34px,5.4vw,62px);
+  line-height:1.06;letter-spacing:-.01em;margin:16px 0 0;max-width:900px}
+.lede{margin:24px 0 0;max-width:660px;font-size:19px;color:var(--muted)}
+.contact-line{margin-top:26px;font-size:17px;font-weight:600}
+.contact-line a{color:var(--accent)}
+section.work{padding:44px 0 26px;border-top:1px solid var(--line)}
+.work-head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:baseline;justify-content:space-between}
+.work-num{font-size:13px;letter-spacing:.08em;color:var(--accent);font-weight:700}
+h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(26px,3.4vw,38px);
+  line-height:1.15;margin:8px 0 0}
+.work p.desc{max-width:760px;margin:14px 0 0;color:var(--muted);font-size:16.5px}
+.meta{font-size:14px;color:var(--muted);font-weight:600;white-space:nowrap}
+.grid{display:grid;gap:18px;margin-top:26px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+figure img{display:block;width:100%;height:auto}
+figcaption{padding:10px 12px;font-size:13px;color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:22px;font-size:15px;font-weight:600}
+.links a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(168,196,153,.4);padding-bottom:2px}
+.note{margin-top:10px;font-size:13px;color:var(--muted)}
+footer.contact{padding:56px 0 60px;border-top:1px solid var(--line);margin-top:30px}
+footer.contact h2{margin:0}
+footer.contact p{color:var(--muted);max-width:640px;margin:14px 0 0}
+footer.contact .mail{display:inline-block;margin-top:18px;font-size:20px;font-weight:700;color:var(--accent)}
+.copyright{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px;
+  display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+@media (max-width:900px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}nav a{margin-left:12px}nav a:first-child{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <p class="brand">Hearin <small>Portfolio</small></p>
+    <nav aria-label="Sections">
+      <a href="#studioquote">StudioQuote</a>
+      <a href="#focusanchor">FocusAnchor</a>
+      <a href="#optical">Optical art</a>
+      <a href="#miniatures">Miniatures</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <p class="kicker">Hearin · Independent design studio</p>
+    <h1>Web templates, Notion templates and digital art for independent businesses.</h1>
+    <p class="lede">A small studio making practical web templates, spreadsheets and digital tools for freelancers and independent businesses — clear, ready to use, with no subscription and no account to keep. This page collects 16 examples of our work.</p>
+    <p class="contact-line">Contact: <a href="mailto:dllb958@gmail.com">dllb958@gmail.com</a></p>
+  </div>
+
+  <section class="work" id="studioquote">
+    <div class="work-head">
+      <div>
+        <span class="work-num">01</span>
+        <h2>StudioQuote — One-Page Portfolio &amp; Price Calculator Template</h2>
+      </div>
+      <span class="meta">HTML · CSS · JS</span>
+    </div>
+    <p class="desc">A calm, editorial one-page portfolio with a working estimate calculator built in. Visitors pick a base package, add extras such as copywriting, extra pages or a priority schedule, and the total and timeline update live — then copy the estimate or open a pre-filled email draft. The visual setup page (setup.html) lets you change the theme, accent colour, prices, packages, add-ons, currency, contact email, footer, projects and FAQ with no code. Static files, ready for free hosting.</p>
+    <div class="grid g2">
+      <figure><img src="assets/sq-01-cover.jpg" alt="StudioQuote cover — portfolio template with a live quote calculator"><figcaption>StudioQuote v1.3.5 — cover (sample content)</figcaption></figure>
+      <figure><img src="assets/sq-02-setup.jpg" alt="StudioQuote visual setup tool with theme, colour and currency settings"><figcaption>Visual setup tool (setup.html) — colours, theme and currency</figcaption></figure>
+      <figure><img src="assets/sq-03-mobile.jpg" alt="StudioQuote estimate calculator on mobile screens"><figcaption>Live estimate on mobile screens</figcaption></figure>
+      <figure><img src="assets/sq-04-portfolio.jpg" alt="StudioQuote portfolio first screen with selected work"><figcaption>Portfolio first screen — selected work</figcaption></figure>
+    </div>
+    <p class="links">
+      <a href="https://gaeulhaneul85.github.io/studioquote-demo/" target="_blank" rel="noopener">Open the live demo →</a>
+      <a href="https://payhip.com/Hearin" target="_blank" rel="noopener">Hearin store →</a>
+    </p>
+  </section>
+
+  <section class="work" id="focusanchor">
+    <div class="work-head">
+      <div>
+        <span class="work-num">02</span>
+        <h2>FocusAnchor — ADHD &amp; Time-Blindness OS</h2>
+      </div>
+      <span class="meta">Notion template</span>
+    </div>
+    <p class="desc">A Notion workspace for adults with ADHD and time blindness: Today's 3 Things, a 5-minute Dopamine Menu, a Brain Dump &amp; Weekly Time-Block board, and a Gentle Reset &amp; Anxiety Check-in — four connected databases with sample rows, built to make the next step obvious.</p>
+    <div class="grid g3">
+      <figure><img src="assets/fa-01-dashboard.jpg" alt="FocusAnchor Notion dashboard"><figcaption>Dashboard</figcaption></figure>
+      <figure><img src="assets/fa-02-todays3.jpg" alt="FocusAnchor Today's 3 Things view"><figcaption>Today's 3 Things</figcaption></figure>
+      <figure><img src="assets/fa-03-dopamine.jpg" alt="FocusAnchor Dopamine Menu"><figcaption>Dopamine Menu</figcaption></figure>
+      <figure><img src="assets/fa-04-braindump.jpg" alt="FocusAnchor Brain Dump and Weekly Time-Block"><figcaption>Brain Dump &amp; Weekly Time-Block</figcaption></figure>
+      <figure><img src="assets/fa-05-reset.jpg" alt="FocusAnchor Gentle Reset check-in"><figcaption>Gentle Reset &amp; Check-in</figcaption></figure>
+    </div>
+    <p class="links">
+      <a href="https://payhip.com/Hearin" target="_blank" rel="noopener">Hearin store →</a>
+    </p>
+  </section>
+
+  <section class="work" id="optical">
+    <div class="work-head">
+      <div>
+        <span class="work-num">03</span>
+        <h2>Sculptural Optical Illusion Art</h2>
+      </div>
+      <span class="meta">AI-assisted artwork</span>
+    </div>
+    <p class="desc">Three geometric-craft optical illusions: a hypnotic sphere woven from crackle-glazed porcelain, celadon jade and antique brass (The Porcelain Vortex); an impossible knot of bronze, emerald glass and kintsugi marble (The Kintsugi Knot); and a triad of basalt, smoked glass and amber resin (The Amber Triad). AI-assisted artwork, finished and composed by Hearin as gallery posters, printable masters and 4K wallpapers.</p>
+    <div class="grid g3">
+      <figure><img src="assets/opt-01-porcelain-vortex.jpg" alt="The Porcelain Vortex — porcelain, celadon and brass optical illusion"><figcaption>The Porcelain Vortex</figcaption></figure>
+      <figure><img src="assets/opt-02-kintsugi-knot.jpg" alt="The Kintsugi Knot — bronze, emerald glass and kintsugi marble"><figcaption>The Kintsugi Knot</figcaption></figure>
+      <figure><img src="assets/opt-03-amber-triad.jpg" alt="The Amber Triad — basalt, smoked glass and amber resin"><figcaption>The Amber Triad</figcaption></figure>
+    </div>
+    <p class="note">Poster previews include the series title and the RinWinArts · Print &amp; Decor byline.</p>
+  </section>
+
+  <section class="work" id="miniatures">
+    <div class="work-head">
+      <div>
+        <span class="work-num">04</span>
+        <h2>Miniature 3D &amp; Trompe-l'œil Pieces</h2>
+      </div>
+      <span class="meta">AI-assisted artwork</span>
+    </div>
+    <p class="desc">Diorama-style pieces exploring Korean craft and optical play: a clay hanok in snow, a trompe-l'œil portal, a Korean palace in crystal, and a resin glass terrarium. AI-assisted artwork, selected and finished by Hearin.</p>
+    <div class="grid g4">
+      <figure><img src="assets/art3d-01-clay-hanok.jpg" alt="Clay hanok diorama in snow"><figcaption>Clay Hanok Diorama</figcaption></figure>
+      <figure><img src="assets/art3d-02-trompe-loeil.jpg" alt="Trompe-l'oeil portal"><figcaption>Trompe-l'œil Portal</figcaption></figure>
+      <figure><img src="assets/art3d-03-palace-crystal.jpg" alt="Korean palace in crystal"><figcaption>Korean Palace Crystal</figcaption></figure>
+      <figure><img src="assets/art3d-04-resin-terrarium.jpg" alt="Resin glass terrarium"><figcaption>Resin Glass Terrarium</figcaption></figure>
+    </div>
+  </section>
+
+  <footer class="contact" id="contact">
+    <h2>Contact</h2>
+    <p>Hearin is run by Haewon Park. For questions about any of these works, write to the studio — we usually reply within two working days.</p>
+    <a class="mail" href="mailto:dllb958@gmail.com">dllb958@gmail.com</a>
+    <div class="copyright">
+      <span>© 2026 Hearin. All rights reserved.</span>
+      <span>Portfolio · <a href="https://payhip.com/Hearin" target="_blank" rel="noopener">payhip.com/Hearin</a> · <a href="mailto:dllb958@gmail.com">dllb958@gmail.com</a></span>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
